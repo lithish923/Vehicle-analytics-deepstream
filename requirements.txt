@@ -1,0 +1,9 @@
+# Dashboard & analytics dependencies
+flask>=3.0.0
+pandas>=2.0.0
+numpy>=1.24.0
+opencv-python>=4.8.0
+python-dateutil>=2.8.2
+
+# Note: DeepStream pipeline (main.py) also requires NVIDIA DeepStream SDK,
+# GStreamer Python bindings (PyGObject / gi), and pyds installed in the system environment.

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Count Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1f2937; }
+        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+        .modal-bg { background-color: rgba(0, 0, 0, 0.75); }
+        .highlight-update { transition: all 0.2s ease-in-out; color: #6ee7b7; transform: scale(1.2); }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 font-sans">
+
+    <div class="container mx-auto p-4 md:p-6">
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row justify-between items-center mb-6">
+            <h1 class="text-3xl font-bold text-white mb-4 md:mb-0">Vehicle Analytics Dashboard</h1>
+            <div class="flex items-center space-x-4 bg-gray-800 p-2 rounded-lg">
+                <label for="date-picker" class="font-semibold">Select Date:</label>
+                <input type="date" id="date-picker" class="bg-gray-700 text-white border-gray-600 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+        </header>
+
+        <!-- Main Layout -->
+        <main class="flex flex-col gap-6">
+
+            <!-- ROW 1: Statistics Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Total IN/OUT Summary -->
+                <div class="bg-gray-800 p-4 rounded-lg shadow-lg">
+                    <h2 class="text-xl font-semibold mb-4 border-b border-gray-700 pb-2">Total Daily Flow</h2>
+                    <div class="grid grid-cols-2 gap-x-6 gap-y-4">
+                        <!-- IN -->
+                        <div>
+                            <h3 class="text-lg font-bold text-green-400 mb-2">IN</h3>
+                            <div class="space-y-2 text-sm">
+                                <p class="flex justify-between"><span>Cars:</span> <strong id="count-in-car">0</strong></p>
+                                <p class="flex justify-between"><span>Motorcycles:</span> <strong id="count-in-motorcycle">0</strong></p>
+                                <p class="flex justify-between"><span>Buses:</span> <strong id="count-in-bus">0</strong></p>
+                                <p class="flex justify-between"><span>Trucks:</span> <strong id="count-in-truck">0</strong></p>
+                                <hr class="border-gray-600 my-2">
+                                <p class="flex justify-between font-bold text-base"><span>Total:</span> <strong id="count-in-total">0</strong></p>
+                            </div>
+                        </div>
+                        <!-- OUT -->
+                        <div>
+                            <h3 class="text-lg font-bold text-yellow-400 mb-2">OUT</h3>
+                            <div class="space-y-2 text-sm">
+                                <p class="flex justify-between"><span>Cars:</span> <strong id="count-out-car">0</strong></p>
+                                <p class="flex justify-between"><span>Motorcycles:</span> <strong id="count-out-motorcycle">0</strong></p>
+                                <p class="flex justify-between"><span>Buses:</span> <strong id="count-out-bus">0</strong></p>
+                                <p class="flex justify-between"><span>Trucks:</span> <strong id="count-out-truck">0</strong></p>
+                                <hr class="border-gray-600 my-2">
+                                <p class="flex justify-between font-bold text-base"><span>Total:</span> <strong id="count-out-total">0</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gate Specific Stats (Interactive Panel) -->
+                <div class="bg-gray-800 p-4 rounded-lg shadow-lg">
+                    <div class="flex border-b border-gray-700 mb-4">
+                        <button id="tab-front" data-gate="1" class="gate-tab-btn bg-blue-600 text-white py-2 px-4 rounded-t-lg font-semibold">Front Gate</button>
+                        <button id="tab-back" data-gate="2" class="gate-tab-btn bg-gray-600 text-gray-300 py-2 px-4 rounded-t-lg font-semibold">Back Gate</button>
+                    </div>
+                    <div id="gate-stats-content" class="grid grid-cols-2 gap-x-6 gap-y-4">
+                        <!-- IN -->
+                        <div>
+                            <h3 class="text-lg font-bold text-green-400 mb-2">IN</h3>
+                            <div class="space-y-2 text-sm">
+                                <p class="flex justify-between"><span>Cars:</span> <strong id="gate-count-in-car">0</strong></p>
+                                <p class="flex justify-between"><span>Motorcycles:</span> <strong id="gate-count-in-motorcycle">0</strong></p>
+                                <p class="flex justify-between"><span>Buses:</span> <strong id="gate-count-in-bus">0</strong></p>
+                                <p class="flex justify-between"><span>Trucks:</span> <strong id="gate-count-in-truck">0</strong></p>
+                                <hr class="border-gray-600 my-2">
+                                <p class="flex justify-between font-bold text-base"><span>Total:</span> <strong id="gate-count-in-total">0</strong></p>
+                            </div>
+                        </div>
+                        <!-- OUT -->
+                        <div>
+                            <h3 class="text-lg font-bold text-yellow-400 mb-2">OUT</h3>
+                            <div class="space-y-2 text-sm">
+                                <p class="flex justify-between"><span>Cars:</span> <strong id="gate-count-out-car">0</strong></p>
+                                <p class="flex justify-between"><span>Motorcycles:</span> <strong id="gate-count-out-motorcycle">0</strong></p>
+                                <p class="flex justify-between"><span>Buses:</span> <strong id="gate-count-out-bus">0</strong></p>
+                                <p class="flex justify-between"><span>Trucks:</span> <strong id="gate-count-out-truck">0</strong></p>
+                                <hr class="border-gray-600 my-2">
+                                <p class="flex justify-between font-bold text-base"><span>Total:</span> <strong id="gate-count-out-total">0</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 2: Content Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-1 bg-gray-800 p-4 rounded-lg shadow-lg"><h2 class="text-xl font-semibold mb-4 border-b border-gray-700 pb-2">Live Footage</h2><div class="flex justify-center space-x-2 mb-3"><button data-source="1" class="video-source-btn bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition-colors duration-200">Front Gate</button><button data-source="2" class="video-source-btn bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded transition-colors duration-200">Back Gate</button></div><div class="bg-black rounded-md overflow-hidden aspect-video"><img id="video-player" src="" alt="Live video feed will appear here." class="w-full h-full object-contain"></div></div>
+                <div class="lg:col-span-2 bg-gray-800 p-4 rounded-lg shadow-lg"><h2 class="text-xl font-semibold mb-4">Detection Log</h2><div class="overflow-auto max-h-[60vh]"><table class="w-full text-sm text-left text-gray-400"><thead class="text-xs text-gray-300 uppercase bg-gray-700 sticky top-0"><tr><th scope="col" class="px-4 py-3">Timestamp</th><th scope="col" class="px-4 py-3">Class</th><th scope="col" class="px-4 py-3">Direction</th><th scope="col" class="px-4 py-3">Source</th><th scope="col" class="px-4 py-3">Snapshot</th></tr></thead><tbody id="data-table-body"><tr id="initial-message"><td colspan="5" class="text-center p-8">Loading data...</td></tr></tbody></table></div></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Snapshot Viewer Modal -->
+    <div id="image-modal" class="fixed inset-0 z-50 items-center justify-center hidden modal-bg"><div class="relative p-4 bg-gray-800 rounded-lg shadow-xl max-w-4xl max-h-[90vh]"><button id="modal-close-btn" class="absolute -top-2 -right-2 text-white bg-red-600 rounded-full h-8 w-8 flex items-center justify-center">×</button><img id="modal-image" src="" alt="Snapshot" class="object-contain max-w-full max-h-[85vh]"></div></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const POLLING_INTERVAL = 3000;
+            const NEW_DAY_CHECK_INTERVAL = 60000; // 60 seconds
+
+            let latestTimestamp = null;
+            let activeGate = '1';
+            let lastFetchedData = null;
+
+            const datePicker = document.getElementById('date-picker');
+            const tableBody = document.getElementById('data-table-body');
+            const imageModal = document.getElementById('image-modal');
+            const modalImage = document.getElementById('modal-image');
+            const modalCloseBtn = document.getElementById('modal-close-btn');
+            const videoPlayer = document.getElementById('video-player');
+            const videoSourceBtns = document.querySelectorAll('.video-source-btn');
+            const gateTabBtns = document.querySelectorAll('.gate-tab-btn');
+            
+            const countElements = {
+                totalIn: { car: document.getElementById('count-in-car'), motorcycle: document.getElementById('count-in-motorcycle'), bus: document.getElementById('count-in-bus'), truck: document.getElementById('count-in-truck'), total: document.getElementById('count-in-total') },
+                totalOut: { car: document.getElementById('count-out-car'), motorcycle: document.getElementById('count-out-motorcycle'), bus: document.getElementById('count-out-bus'), truck: document.getElementById('count-out-truck'), total: document.getElementById('count-out-total') },
+                gateIn: { car: document.getElementById('gate-count-in-car'), motorcycle: document.getElementById('gate-count-in-motorcycle'), bus: document.getElementById('gate-count-in-bus'), truck: document.getElementById('gate-count-in-truck'), total: document.getElementById('gate-count-in-total') },
+                gateOut: { car: document.getElementById('gate-count-out-car'), motorcycle: document.getElementById('gate-count-out-motorcycle'), bus: document.getElementById('gate-count-out-bus'), truck: document.getElementById('gate-count-out-truck'), total: document.getElementById('gate-count-out-total') },
+            };
+
+            const getTodayString = () => new Date().toISOString().split('T')[0];
+            
+            async function fetchData(date) {
+                try {
+                    const response = await fetch(`/data?date=${date}`);
+                    if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+                    lastFetchedData = await response.json();
+                    updateUI(lastFetchedData);
+                } catch (error) {
+                    console.error("Failed to fetch data:", error);
+                    updateUI({ counts_by_direction: {}, gate_directional_counts: {}, records: [] });
+                    tableBody.innerHTML = `<tr id="initial-message"><td colspan="5" class="text-center p-8 text-red-400">Failed to load data. Please check connection.</td></tr>`;
+                }
+            }
+            
+            function updateCount(element, newValue) {
+                const finalValue = newValue || 0;
+                if (parseInt(element.textContent, 10) !== finalValue) {
+                    element.textContent = finalValue;
+                }
+            }
+
+            function renderGateStats() {
+                if (!lastFetchedData) return;
+                
+                const gateData = lastFetchedData.gate_directional_counts[activeGate] || {};
+                const gateInData = gateData['in'] || {};
+                const gateOutData = gateData['out'] || {};
+
+                updateCount(countElements.gateIn.car, gateInData.car);
+                updateCount(countElements.gateIn.motorcycle, gateInData.motorcycle);
+                updateCount(countElements.gateIn.bus, gateInData.bus);
+                updateCount(countElements.gateIn.truck, gateInData.truck);
+                const gateSumIn = (gateInData.car || 0) + (gateInData.motorcycle || 0) + (gateInData.bus || 0) + (gateInData.truck || 0);
+                updateCount(countElements.gateIn.total, gateSumIn);
+                
+                updateCount(countElements.gateOut.car, gateOutData.car);
+                updateCount(countElements.gateOut.motorcycle, gateOutData.motorcycle);
+                updateCount(countElements.gateOut.bus, gateOutData.bus);
+                updateCount(countElements.gateOut.truck, gateOutData.truck);
+                const gateSumOut = (gateOutData.car || 0) + (gateOutData.motorcycle || 0) + (gateOutData.bus || 0) + (gateOutData.truck || 0);
+                updateCount(countElements.gateOut.total, gateSumOut);
+            }
+
+            function updateUI(data) {
+                // Update the count cards first
+                const totalInData = data.counts_by_direction['in'] || {};
+                const totalOutData = data.counts_by_direction['out'] || {};
+
+                updateCount(countElements.totalIn.car, totalInData.car);
+                updateCount(countElements.totalIn.motorcycle, totalInData.motorcycle);
+                updateCount(countElements.totalIn.bus, totalInData.bus);
+                updateCount(countElements.totalIn.truck, totalInData.truck);
+                const sumIn = (totalInData.car || 0) + (totalInData.motorcycle || 0) + (totalInData.bus || 0) + (totalInData.truck || 0);
+                updateCount(countElements.totalIn.total, sumIn);
+
+                updateCount(countElements.totalOut.car, totalOutData.car);
+                updateCount(countElements.totalOut.motorcycle, totalOutData.motorcycle);
+                updateCount(countElements.totalOut.bus, totalOutData.bus);
+                updateCount(countElements.totalOut.truck, totalOutData.truck);
+                const sumOut = (totalOutData.car || 0) + (totalOutData.motorcycle || 0) + (totalOutData.bus || 0) + (totalOutData.truck || 0);
+                updateCount(countElements.totalOut.total, sumOut);
+
+                renderGateStats();
+                
+                // === START OF THE FIX ===
+                const newRecords = data.records;
+                const newLatestTimestamp = newRecords.length > 0 ? newRecords[0].Timestamp : null;
+
+                // **Guard Clause**: If the latest record and the total count haven't changed, do nothing.
+                // This prevents the table from flickering on every poll if there's no new data.
+                if (newLatestTimestamp === latestTimestamp && newRecords.length === tableBody.rows.length) {
+                    return;
+                }
+                
+                // **The Fix**: Always clear the table body before adding new rows.
+                tableBody.innerHTML = '';
+                
+                if (newRecords.length === 0) {
+                    tableBody.innerHTML = `<tr id="initial-message"><td colspan="5" class="text-center p-8">No detection log found for this date.</td></tr>`;
+                } else {
+                    // Rebuild the entire table content from the latest data
+                    newRecords.forEach(record => {
+                        const directionClass = record.direction === 'in' ? 'text-green-400' : 'text-yellow-400';
+                        const sourceName = record['Source Index'] === 1 ? 'Front Gate' : 'Back Gate';
+                        // Using 'beforeend' is efficient for adding rows inside a loop
+                        tableBody.insertAdjacentHTML('beforeend', `
+                            <tr class="bg-gray-800 border-b border-gray-700 hover:bg-gray-600">
+                                <td class="px-4 py-2">${record.Timestamp}</td>
+                                <td class="px-4 py-2 font-medium">${record.Class}</td>
+                                <td class="px-4 py-2 font-bold ${directionClass}">${record.direction.toUpperCase()}</td>
+                                <td class="px-4 py-2">${sourceName}</td>
+                                <td class="px-4 py-2"><a href="#" class="font-medium text-blue-400 hover:underline snapshot-link" data-path="${record.snapshot_path}">View Image</a></td>
+                            </tr>
+                        `);
+                    });
+                }
+                
+                // Update the latest timestamp after rebuilding the table
+                latestTimestamp = newLatestTimestamp;
+                // === END OF THE FIX ===
+            }
+
+            function checkForNewDay() {
+                const todayStr = getTodayString();
+                if (datePicker.value !== todayStr) {
+                    console.log("New day detected! Switching view to today's date.");
+                    datePicker.value = todayStr;
+                    datePicker.dispatchEvent(new Event('change'));
+                }
+            }
+
+            datePicker.addEventListener('change', () => {
+                tableBody.innerHTML = `<tr id="initial-message"><td colspan="5" class="text-center p-8">Loading data...</td></tr>`;
+                latestTimestamp = null;
+                lastFetchedData = null;
+                fetchData(datePicker.value);
+            });
+
+            gateTabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeGate = btn.dataset.gate;
+                    gateTabBtns.forEach(b => {
+                        b.classList.remove('bg-blue-600', 'text-white');
+                        b.classList.add('bg-gray-600', 'text-gray-300');
+                    });
+                    btn.classList.add('bg-blue-600', 'text-white');
+                    btn.classList.remove('bg-gray-600', 'text-gray-300');
+                    renderGateStats();
+                });
+            });
+
+            tableBody.addEventListener('click', (e) => {
+                if (e.target.classList.contains('snapshot-link')) {
+                    e.preventDefault();
+                    modalImage.src = `/${e.target.getAttribute('data-path')}`;
+                    imageModal.classList.remove('hidden');
+                    imageModal.classList.add('flex');
+                }
+            });
+
+            modalCloseBtn.addEventListener('click', () => {
+                imageModal.classList.add('hidden');
+                imageModal.classList.remove('flex');
+                modalImage.src = '';
+            });
+
+            videoSourceBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    videoPlayer.src = `/video_feed/${btn.dataset.source}`;
+                    videoSourceBtns.forEach(b => b.classList.replace('bg-blue-600', 'bg-gray-600'));
+                    btn.classList.replace('bg-gray-600','bg-blue-600');
+                });
+            });
+
+            // --- Initial Load and Interval Setup ---
+            
+            // 1. Set the date picker's value to today, using the BROWSER's system clock.
+            datePicker.value = getTodayString();
+            
+            // 2. Programmatically trigger the 'change' event to force a refresh to today's date.
+            // This is the key to ensuring the page always loads data for the system's current date.
+            datePicker.dispatchEvent(new Event('change'));
+
+            // 3. Set up video feed.
+            videoSourceBtns[0].click();
+            
+            // 4. Set up the polling interval for live updates (only when viewing today).
+            setInterval(() => {
+                if (datePicker.value === getTodayString()) {
+                    fetchData(datePicker.value);
+                }
+            }, POLLING_INTERVAL);
+            
+            // 5. Set up the interval to check if the day has rolled over.
+            setInterval(checkForNewDay, NEW_DAY_CHECK_INTERVAL);
+        });
+    </script>
+</body>
+</html>

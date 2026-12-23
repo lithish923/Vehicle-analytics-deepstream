@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# Environment & secrets
+.env
+
+# DeepStream / TensorRT / model binary artifacts
+models/*
+!models/.gitkeep
+*.onnx
+*.engine
+*.trt
+*.pt
+*.so
+
+# Runtime data, logs, snapshots & sample videos
+data/logs/*
+!data/logs/.gitkeep
+data/snapshots/*
+!data/snapshots/.gitkeep
+data/samples/*
+!data/samples/.gitkeep
+data/archive/
+*.csv
+*.mp4
+*.avi
+*.mkv
+*.zip
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
